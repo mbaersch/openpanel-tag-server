@@ -1,17 +1,19 @@
 # OpenPanel (unofficial) – Server-side GTM Tag Template
 
-An **unofficial** tag template for server-side Google Tag Manager that sends data to
-[OpenPanel](https://openpanel.dev/), cloud or self-hosted, via its
-[Track API](https://openpanel.dev/docs/api/track). Two ways to use it:
+An **unofficial** server-side Google Tag Manager tag template for [OpenPanel](https://openpanel.dev/), the
+open-source analytics platform. It sends data via the [OpenPanel Track API](https://openpanel.dev/docs/api/track):
 
-- **Tracker**: send events from a client (e.g. GA4) to OpenPanel, pageviews included.
-- **Companion** to the OpenPanel web SDK or the
-  [web template](https://github.com/mbaersch/openpanel-tag): enrich profiles or send events from the server,
-  e.g. confirmed orders, identify, profile counters or groups, while regular tracking runs in the browser.
+- **Track events** – events from a client (e.g. GA4) with IP address and user agent of the visitor, pageviews
+  and GA4 ecommerce conversion included
+- **Profiles** – identify, profile counters (increment / decrement)
+- **Groups** – create / update groups, assign profiles
 
-Both work alone or together: see [Server-side only](#server-side-only).
+Use it as tracker on its own ([Server-side only](#server-side-only)) or as companion to the OpenPanel web SDK
+or the [OpenPanel (unofficial) web template](https://github.com/mbaersch/openpanel-tag): enrich profiles or
+send events from the server, e.g. confirmed orders, while regular tracking runs in the browser.
 
-This template is not affiliated with or supported by OpenPanel.
+Works with OpenPanel Cloud and self-hosted instances. This template is not affiliated with or supported by
+OpenPanel.
 
 ## Setup
 

@@ -22,7 +22,7 @@ ___INFO___
     "displayName": "mbaersch",
     "thumbnail": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABABAMAAABYR2ztAAAAMFBMVEV0nPKUs/XT4Puxx/dFe+4tauwAAAAkZOwRcvckZOsAAP8lZOv9/v4YW+lShO/l7PyE38DwAAAAEHRSTlP//////+gAqgRXAf7/////V9N0PQAAAeZJREFUeNrtlb9rU1EUxz/vvAiS/tK0ta3a8PIQQXGI9cdYgkK3QujgICJBV/E/UIqgoIOKQ10zdXZoBynBgFN/UDqUCg7JpaCgYq1WE3mNtw7vvYamN3fUpXe6550P555zvufd60y/TeVotxrVVfeS296P9PyWqsUPiQ25iHVddbuzVmDbmbNHQDgA/jEgPr4Xbz0A3w8Fjz46l3uc9TUFkLkQrCiCU8Ml1QR6b7wGcmUFMjpXe3ATvUhhsnnEnSLATArofUVyGXkMjzwgnIf68ZD7eUIxEIB0vR8AvsUR5EmUamcKvgI/OAPwIgb6nsdFjZrL/AJwGmDKMwFSAG7NfwC6lTHCEXCf0ZmHPyMmQBfhexo9BWRNwFDUsEw7LZLRXgNxku8A7lrUPJyHX54F0C/hurLNQ7J/omwdGN14o+J5qBmJSrMKJ6pEAGMnP2ZhC+QTsGnUIgcdI/7gJLDvQkoArAAzR/sWoPZUmbSYBjoqC1EzDWqe2zXvmeWu5iOrdt8cQc9G1m0PtvYC4VTLRAmgHmg4tg07my2/nl4aA+pnNfC5AFdaygQ1f+j8zniYwcNrJ5dVyxGA3+x+Wir7Iux6Aa0OrsH/Arja/iwGkrMHSMiSHShJpmzzN1KS3ihaMqiu/wVZcoAziPByFwAAAABJRU5ErkJggg\\u003d\\u003d"
   },
-  "description": "Unofficial OpenPanel server tag: tracks events with visitor IP / user agent (same session as web SDK) or enriches profiles: identify, increment / decrement, groups.",
+  "description": "Unofficial OpenPanel server tag: sends events with visitor IP / user agent, converts GA4 ecommerce. Uses OpenPanel Track API (track, identify, profile counters, groups, revenue).",
   "containerContexts": [
     "SERVER"
   ]
