@@ -20,7 +20,7 @@ ___INFO___
   "brand": {
     "id": "mbaersch",
     "displayName": "mbaersch",
-    "thumbnail": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABABAMAAABYR2ztAAAAMFBMVEV0nPKUs/XT4Puxx/dFe+4tauwAAAAkZOwRcvckZOsAAP8lZOv9/v4YW+lShO/l7PyE38DwAAAAEHRSTlP//////+gAqgRXAf7/////V9N0PQAAAeZJREFUeNrtlb9rU1EUxz/vvAiS/tK0ta3a8PIQQXGI9cdYgkK3QujgICJBV/E/UIqgoIOKQ10zdXZoBynBgFN/UDqUCg7JpaCgYq1WE3mNtw7vvYamN3fUpXe6550P555zvufd60y/TeVotxrVVfeS296P9PyWqsUPiQ25iHVddbuzVmDbmbNHQDgA/jEgPr4Xbz0A3w8Fjz46l3uc9TUFkLkQrCiCU8Ml1QR6b7wGcmUFMjpXe3ATvUhhsnnEnSLATArofUVyGXkMjzwgnIf68ZD7eUIxEIB0vR8AvsUR5EmUamcKvgI/OAPwIgb6nsdFjZrL/AJwGmDKMwFSAG7NfwC6lTHCEXCf0ZmHPyMmQBfhexo9BWRNwFDUsEw7LZLRXgNxku8A7lrUPJyHX54F0C/hurLNQ7J/omwdGN14o+J5qBmJSrMKJ6pEAGMnP2ZhC+QTsGnUIgcdI/7gJLDvQkoArAAzR/sWoPZUmbSYBjoqC1EzDWqe2zXvmeWu5iOrdt8cQc9G1m0PtvYC4VTLRAmgHmg4tg07my2/nl4aA+pnNfC5AFdaygQ1f+j8zniYwcNrJ5dVyxGA3+x+Wir7Iux6Aa0OrsH/Arja/iwGkrMHSMiSHShJpmzzN1KS3ihaMqiu/wVZcoAziPByFwAAAABJRU5ErkJggg\\u003d\\u003d"
+    "thumbnail": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABABAMAAABYR2ztAAAAMFBMVEV0nPKUs/XT4Puxx/dFe+4tauwAAAAkZOwRcvckZOsAAP8lZOv9/v4YW+lShO/l7PyE38DwAAAAEHRSTlP//////+gAqgRXAf7/////V9N0PQAAAeZJREFUeNrtlb9rU1EUxz/vvAiS/tK0ta3a8PIQQXGI9cdYgkK3QujgICJBV/E/UIqgoIOKQ10zdXZoBynBgFN/UDqUCg7JpaCgYq1WE3mNtw7vvYamN3fUpXe6550P555zvufd60y/TeVotxrVVfeS296P9PyWqsUPiQ25iHVddbuzVmDbmbNHQDgA/jEgPr4Xbz0A3w8Fjz46l3uc9TUFkLkQrCiCU8Ml1QR6b7wGcmUFMjpXe3ATvUhhsnnEnSLATArofUVyGXkMjzwgnIf68ZD7eUIxEIB0vR8AvsUR5EmUamcKvgI/OAPwIgb6nsdFjZrL/AJwGmDKMwFSAG7NfwC6lTHCEXCf0ZmHPyMmQBfhexo9BWRNwFDUsEw7LZLRXgNxku8A7lrUPJyHX54F0C/hurLNQ7J/omwdGN14o+J5qBmJSrMKJ6pEAGMnP2ZhC+QTsGnUIgcdI/7gJLDvQkoArAAzR/sWoPZUmbSYBjoqC1EzDWqe2zXvmeWu5iOrdt8cQc9G1m0PtvYC4VTLRAmgHmg4tg07my2/nl4aA+pnNfC5AFdaygQ1f+j8zniYwcNrJ5dVyxGA3+x+Wir7Iux6Aa0OrsH/Arja/iwGkrMHSMiSHShJpmzzN1KS3ihaMqiu/wVZcoAziPByFwAAAABJRU5ErkJggg\u003d\u003d"
   },
   "description": "Unofficial OpenPanel server tag: sends events with visitor IP / user agent, converts GA4 ecommerce. Uses OpenPanel Track API (track, identify, profile counters, groups, revenue).",
   "containerContexts": [
@@ -44,7 +44,7 @@ ___TEMPLATE_PARAMETERS___
         "displayName": "Client ID",
         "simpleValueType": true,
         "valueHint": "e.g. 2a3b4c5d-...",
-        "help": "Client of type write or root (Settings > Clients).",
+        "help": "Client of type write or root (Settings \u003e Clients).",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
@@ -70,7 +70,7 @@ ___TEMPLATE_PARAMETERS___
         "displayName": "API URL",
         "simpleValueType": true,
         "valueHint": "https://api.openpanel.dev",
-        "help": "Empty: https://api.openpanel.dev. Self-hosted: API URL of your instance. Another URL also has to be added to permission 'Sends HTTP requests' of this template.",
+        "help": "Empty: https://api.openpanel.dev. Self-hosted: API URL of your instance. Another URL also has to be added to permission \u0027Sends HTTP requests\u0027 of this template.",
         "valueValidators": [
           {
             "type": "REGEX",
@@ -896,14 +896,14 @@ ___SERVER_PERMISSIONS___
           }
         },
         {
-          "key": "headersAllowed",
+          "key": "remoteAddressAllowed",
           "value": {
             "type": 8,
             "boolean": true
           }
         },
         {
-          "key": "remoteAddressAllowed",
+          "key": "headersAllowed",
           "value": {
             "type": 8,
             "boolean": true
@@ -1226,4 +1226,6 @@ setup: |-
 
 ___NOTES___
 
-Source: https://github.com/mbaersch/openpanel-tag-server
+Created on 07.12.2026, 22:08:14
+
+
