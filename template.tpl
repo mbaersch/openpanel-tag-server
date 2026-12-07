@@ -224,6 +224,43 @@ ___TEMPLATE_PARAMETERS___
         "help": "For events named revenue. Otherwise value is multiplied by 100 (OpenPanel expects integer cents). Currency is not converted."
       },
       {
+        "type": "RADIO",
+        "name": "deviceIdMode",
+        "displayName": "Visitor identification",
+        "radioItems": [
+          {
+            "value": "ipua",
+            "displayValue": "IP address and user agent (matches web SDK events)"
+          },
+          {
+            "value": "field",
+            "displayValue": "Own device ID"
+          }
+        ],
+        "simpleValueType": true,
+        "defaultValue": "ipua",
+        "help": "OpenPanel derives device and session from IP address and user agent. An own ID (__deviceId), e.g. GA4 client_id, recognizes visitors across days, but server events then no longer match web SDK events."
+      },
+      {
+        "type": "TEXT",
+        "name": "deviceIdValue",
+        "displayName": "Device ID",
+        "simpleValueType": true,
+        "valueHint": "{{Event Data client_id}}",
+        "valueValidators": [
+          {
+            "type": "NON_EMPTY"
+          }
+        ],
+        "enablingConditions": [
+          {
+            "paramName": "deviceIdMode",
+            "paramValue": "field",
+            "type": "EQUALS"
+          }
+        ]
+      },
+      {
         "type": "TEXT",
         "name": "trackGroups",
         "displayName": "Group IDs",
@@ -647,6 +684,10 @@ function eventProperties() {
     if (sourceEventName() === 'purchase' || sourceEventName() === 'refund') {
       copyDefined(props, eventData, TRANSACTION_KEYS);
     }
+  }
+  // Own stable ID instead of the IP and user agent hash.
+  if (data.deviceIdMode === 'field' && isSet(data.deviceIdValue)) {
+    props.__deviceId = str(data.deviceIdValue).trim();
   }
   if (eventName() === 'revenue') {
     const cents = revenueCents();
@@ -1098,6 +1139,16 @@ scenarios:
       name: 'Acme Inc.', properties: {seats: 12}}});
     assertThat(requests[1].body).isEqualTo({type: 'assign_group', payload: {groupIds: ['acme', 'acme-sales'],
       profileId: 'u-1'}});
+- name: Own device ID from field
+  code: |-
+    mockData.deviceIdMode = 'field';
+    mockData.deviceIdValue = ' 123.456 ';
+    runCode(mockData);
+    mockData.deviceIdMode = 'ipua';
+    runCode(mockData);
+
+    assertThat(requests[0].body.payload.properties.__deviceId).isEqualTo('123.456');
+    assertThat(requests[1].body.payload.properties.__deviceId).isEqualTo(undefined);
 - name: Self-hosted API URL
   code: |-
     mockData.apiUrl = ' https://op.example.com/api/ ';

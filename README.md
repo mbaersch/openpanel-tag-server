@@ -31,8 +31,8 @@ OpenPanel also uses them for geo location and device detection.
 Without forwarding, OpenPanel sees the IP address of your server container, and all events count as one
 separate visitor.
 
-A stable own device ID can be set with an event parameter `__deviceId` (e.g. via a transformation) and
-*Event parameters as properties: All*.
+Alternatively, *Visitor identification* can use an own device ID, see
+[Server-side only](#server-side-only).
 
 ## Server-side only
 
@@ -63,10 +63,11 @@ Differences to the web SDK:
   forward it, all visitors share one device and session.
 - Use triggers to select events: GA4 also sends events like `user_engagement`.
 
-To recognize visitors across days and changing IP addresses, a transformation can add the GA4 `client_id` as
-event parameter `__deviceId` (with *Event parameters as properties: All*). This relies on the GA4 cookie, so
-it needs consent, and server events no longer match browser events of the web SDK: do not use it together
-with the web SDK.
+To recognize visitors across days and changing IP addresses, set *Visitor identification* to *Own device ID*
+and enter e.g. `{{Event Data client_id}}`. It is sent as `__deviceId` and replaces the IP and user agent
+hash for device and session. With the GA4 `client_id` this relies on the GA4 cookie, so it needs consent, and
+server events no longer match browser events of the web SDK: do not use it together with the web SDK. IP
+address and user agent are still forwarded for geo location and device detection.
 
 ## Connection
 
@@ -101,6 +102,8 @@ any. Use the same ID as for identify in the web SDK, so that server data belongs
   with ecommerce conversion `purchase` and `refund` as `revenue`.
 - `page_location`, `page_title` and (for pageviews) `page_referrer` are sent as `__path`, `__title` and
   `__referrer`.
+- **Visitor identification**: IP address and user agent (default, matches web SDK events) or an own device
+  ID from any variable, sent as `__deviceId`.
 - **Event parameters as properties**: none (default), all, or selected parameters. *All* skips parameters
   that are mapped to OpenPanel fields or describe the request (`page_*`, `ip_override`, `user_agent`,
   `client_id`, `user_id`, `ga_session_*`, `value`, `currency`, `x-ga-*` and similar). More parameters can be
