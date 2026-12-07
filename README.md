@@ -61,19 +61,48 @@ any. Use the same ID as for identify in the web SDK, so that server data belongs
 
 ### Track event
 
-- **Event name**: `event_name` of the event; `page_view` is sent as `screen_view`, like the web SDK does.
+- **Event name**: `event_name` of the event; `page_view` is sent as `screen_view`, like the web SDK does, and
+  with ecommerce conversion `purchase` and `refund` as `revenue`.
 - `page_location`, `page_title` and (for pageviews) `page_referrer` are sent as `__path`, `__title` and
   `__referrer`.
 - **Event parameters as properties**: none (default), all, or selected parameters. *All* skips parameters
   that are mapped to OpenPanel fields or describe the request (`page_*`, `ip_override`, `user_agent`,
   `client_id`, `user_id`, `ga_session_*`, `value`, `currency`, `x-ga-*` and similar). More parameters can be
   excluded.
-- **Send revenue**: `value` of the event as `__revenue`. OpenPanel expects integer cents, so the value is
-  multiplied by 100 unless *Value is already in cents* is checked. Currency is not converted.
 - **Group IDs**: groups to attach to the event. OpenPanel does not add them automatically, even after an
   assignment.
 
 To rename events or change parameters, use transformations in the server container.
+
+### GA4 ecommerce
+
+OpenPanel has no ecommerce schema. It counts revenue only for events named `revenue`, with the amount in
+integer cents in `__revenue`. Nested properties such as the GA4 `items` array are stored flattened
+(`items.0.item_id`, `items.0.price`, …) and are hardly usable in reports.
+
+With *Convert GA4 ecommerce events* (default on), the tag therefore converts the
+[GA4 ecommerce events](https://developers.google.com/analytics/devguides/collection/ga4/reference/events):
+
+| GA4 event | Sent to OpenPanel |
+|---|---|
+| `purchase` | event `revenue`, `__revenue` = `value` in cents, plus `transaction_id`, `tax`, `shipping`, `coupon`, `affiliation` |
+| `refund` | event `revenue` with negative `__revenue`, plus transaction data |
+| other ecommerce events (`view_item`, `add_to_cart`, `begin_checkout`, …) | same name |
+
+For all of them, `value` and `currency` are added, and `items` is replaced by a flat summary:
+
+| Property | Content |
+|---|---|
+| `item_ids`, `item_names` | comma separated |
+| `item_count` | sum of `quantity` (1 per item without quantity) |
+| `item_id`, `item_name`, `item_brand`, `item_category`, `item_variant`, `price`, `quantity` | only for events with exactly one item |
+
+In funnels, the last step is therefore `revenue`, not `purchase`. Use a second tag with conversion switched off
+if you also need `purchase` as an event.
+
+Revenue is multiplied by 100 unless *Value is already in cents* is checked. Currency is not converted. Any
+other event named `revenue` (e.g. renamed by a transformation) also sends its `value` as `__revenue`. Revenue
+requires the client secret.
 
 Values from variables and table fields keep their type.
 

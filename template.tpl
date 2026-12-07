@@ -209,11 +209,11 @@ ___TEMPLATE_PARAMETERS___
       },
       {
         "type": "CHECKBOX",
-        "name": "revenueEnabled",
-        "checkboxText": "Send revenue (__revenue)",
+        "name": "ecommerceEnabled",
+        "checkboxText": "Convert GA4 ecommerce events",
         "simpleValueType": true,
-        "defaultValue": false,
-        "help": "From value of event. Requires client secret. Currency is not converted."
+        "defaultValue": true,
+        "help": "purchase and refund are sent as event revenue (refund negative), which OpenPanel needs for revenue reports. items of ecommerce events are summarized as flat properties."
       },
       {
         "type": "CHECKBOX",
@@ -221,14 +221,7 @@ ___TEMPLATE_PARAMETERS___
         "checkboxText": "Value is already in cents",
         "simpleValueType": true,
         "defaultValue": false,
-        "help": "Otherwise value is multiplied by 100 (OpenPanel expects integer cents).",
-        "enablingConditions": [
-          {
-            "paramName": "revenueEnabled",
-            "paramValue": true,
-            "type": "EQUALS"
-          }
-        ]
+        "help": "For events named revenue. Otherwise value is multiplied by 100 (OpenPanel expects integer cents). Currency is not converted."
       },
       {
         "type": "TEXT",
@@ -522,6 +515,12 @@ const RESERVED_KEYS = ['event_name', 'page_location', 'page_title', 'page_referr
   'ip_override', 'user_agent', 'client_id', 'user_id', 'language', 'screen_resolution', 'engagement_time_msec',
   'ga_session_id', 'ga_session_number', 'session_engaged', 'value', 'currency'];
 
+const ECOMMERCE_EVENTS = ['add_payment_info', 'add_shipping_info', 'add_to_cart', 'add_to_wishlist', 'begin_checkout',
+  'purchase', 'refund', 'remove_from_cart', 'select_item', 'select_promotion', 'view_cart', 'view_item',
+  'view_item_list', 'view_promotion'];
+const TRANSACTION_KEYS = ['transaction_id', 'tax', 'shipping', 'coupon', 'affiliation'];
+const SINGLE_ITEM_KEYS = ['item_id', 'item_name', 'item_brand', 'item_category', 'item_variant', 'price', 'quantity'];
+
 const eventData = getAllEventData();
 
 /* ---------- helpers ---------- */
@@ -568,9 +567,55 @@ function profileId() {
 
 /* ---------- payloads ---------- */
 
+function sourceEventName() {
+  return str(eventData.event_name).trim();
+}
+
+function isEcommerceEvent() {
+  return data.ecommerceEnabled !== false && ECOMMERCE_EVENTS.indexOf(sourceEventName()) >= 0;
+}
+
+// OpenPanel only counts revenue of events named "revenue".
 function eventName() {
-  const name = str(eventData.event_name).trim();
-  return name === 'page_view' ? 'screen_view' : name;
+  const name = sourceEventName();
+  if (name === 'page_view') return 'screen_view';
+  if (data.ecommerceEnabled !== false && (name === 'purchase' || name === 'refund')) return 'revenue';
+  return name;
+}
+
+function copyDefined(target, source, keys) {
+  keys.forEach(function (key) {
+    const value = source[key];
+    if (value !== undefined && value !== null && value !== '') target[key] = value;
+  });
+}
+
+// Flat summary instead of the items array, which OpenPanel would store as items.0.item_id etc.
+function addItemSummary(props) {
+  const items = eventData.items;
+  if (getType(items) !== 'array' || items.length === 0) return;
+  const ids = [];
+  const names = [];
+  let count = 0;
+  items.forEach(function (item) {
+    if (getType(item) !== 'object') return;
+    if (isSet(item.item_id)) ids.push(str(item.item_id));
+    if (isSet(item.item_name)) names.push(str(item.item_name));
+    const quantity = makeNumber(item.quantity);
+    count += getType(quantity) === 'number' && quantity === quantity ? quantity : 1;
+  });
+  if (ids.length > 0) props.item_ids = ids.join(',');
+  if (names.length > 0) props.item_names = names.join(',');
+  props.item_count = count;
+  if (items.length === 1 && getType(items[0]) === 'object') copyDefined(props, items[0], SINGLE_ITEM_KEYS);
+}
+
+function revenueCents() {
+  const amount = makeNumber(eventData.value);
+  if (getType(amount) !== 'number' || amount !== amount || amount === 0) return undefined;
+  // OpenPanel expects integer cents.
+  const cents = Math.round(data.revenueInCents ? amount : amount * 100);
+  return sourceEventName() === 'refund' ? -Math.abs(cents) : cents;
 }
 
 function eventProperties() {
@@ -580,6 +625,7 @@ function eventProperties() {
     const excluded = splitList(data.paramsExcluded);
     Object.keys(eventData).forEach(function (key) {
       if (isInternalKey(key) || excluded.indexOf(key) >= 0) return;
+      if (key === 'items' && isEcommerceEvent()) return;
       const value = eventData[key];
       if (value !== undefined && value !== null) props[key] = value;
     });
@@ -595,12 +641,16 @@ function eventProperties() {
   if (eventName() === 'screen_view' && isSet(eventData.page_referrer)) {
     props.__referrer = str(eventData.page_referrer);
   }
-  if (data.revenueEnabled) {
-    const amount = makeNumber(eventData.value);
-    // OpenPanel expects integer cents.
-    if (getType(amount) === 'number' && amount === amount && amount !== 0) {
-      props.__revenue = Math.round(data.revenueInCents ? amount : amount * 100);
+  if (isEcommerceEvent()) {
+    copyDefined(props, eventData, ['value', 'currency']);
+    addItemSummary(props);
+    if (sourceEventName() === 'purchase' || sourceEventName() === 'refund') {
+      copyDefined(props, eventData, TRANSACTION_KEYS);
     }
+  }
+  if (eventName() === 'revenue') {
+    const cents = revenueCents();
+    if (cents !== undefined) props.__revenue = cents;
   }
   return props;
 }
@@ -909,7 +959,7 @@ scenarios:
     assertThat(requests[0].options.headers['user-agent']).isEqualTo(undefined);
 - name: Other event with all parameters, exclusions, profile and groups
   code: |-
-    eventData.event_name = 'purchase';
+    eventData.event_name = 'generate_lead';
     eventData.transaction_id = 'T-1';
     eventData.coupon = 'XMAS';
     eventData.debug_mode = true;
@@ -922,7 +972,7 @@ scenarios:
 
     runCode(mockData);
 
-    assertThat(requests[0].body).isEqualTo({type: 'track', payload: {name: 'purchase', properties: {
+    assertThat(requests[0].body).isEqualTo({type: 'track', payload: {name: 'generate_lead', properties: {
       transaction_id: 'T-1', coupon: 'XMAS', __deviceId: 'dev-1', __path: 'https://shop.example/p?x=1',
       __title: 'Product'}, profileId: 'u-1', groups: ['acme', 'beta']}});
 - name: Selected parameters and profile ID field
@@ -939,18 +989,73 @@ scenarios:
       transaction_id: 'T-1', __path: 'https://shop.example/p?x=1', __title: 'Product',
       __referrer: 'https://google.com/'},
       profileId: 'p-9'}});
-- name: Revenue in cents from value
+- name: Purchase is sent as revenue event with transaction data and item summary
   code: |-
     eventData.event_name = 'purchase';
-    eventData.value = 19.99;
-    mockData.revenueEnabled = true;
-    runCode(mockData);
-    eventData.value = '2500';
-    mockData.revenueInCents = true;
+    eventData.value = 59.97;
+    eventData.currency = 'EUR';
+    eventData.transaction_id = 'T-1';
+    eventData.tax = 9.58;
+    eventData.coupon = '';
+    eventData.items = [
+      {item_id: 'SKU1', item_name: 'Shirt', price: 19.99, quantity: 2},
+      {item_id: 'SKU2', item_name: 'Cap', price: 19.99}
+    ];
+
     runCode(mockData);
 
-    assertThat(requests[0].body.payload.properties.__revenue).isEqualTo(1999);
-    assertThat(requests[1].body.payload.properties.__revenue).isEqualTo(2500);
+    assertThat(requests[0].body.payload.name).isEqualTo('revenue');
+    assertThat(requests[0].body.payload.properties).isEqualTo({__path: 'https://shop.example/p?x=1',
+      __title: 'Product', value: 59.97, currency: 'EUR', item_ids: 'SKU1,SKU2', item_names: 'Shirt,Cap',
+      item_count: 3, transaction_id: 'T-1', tax: 9.58, __revenue: 5997});
+- name: Refund is sent as negative revenue
+  code: |-
+    eventData.event_name = 'refund';
+    eventData.value = '10';
+    eventData.transaction_id = 'T-1';
+
+    runCode(mockData);
+
+    assertThat(requests[0].body.payload.name).isEqualTo('revenue');
+    assertThat(requests[0].body.payload.properties.__revenue).isEqualTo(-1000);
+    assertThat(requests[0].body.payload.properties.transaction_id).isEqualTo('T-1');
+- name: Single item event gets item fields, items array is not passed on
+  code: |-
+    eventData.event_name = 'view_item';
+    eventData.value = 19.99;
+    eventData.currency = 'EUR';
+    eventData.items = [{item_id: 'SKU1', item_name: 'Shirt', item_brand: 'Acme', item_category: 'Apparel',
+      price: 19.99, quantity: 1, index: 0}];
+    mockData.paramsMode = 'all';
+
+    runCode(mockData);
+
+    assertThat(requests[0].body.payload.name).isEqualTo('view_item');
+    assertThat(requests[0].body.payload.properties).isEqualTo({__path: 'https://shop.example/p?x=1',
+      __title: 'Product', value: 19.99, currency: 'EUR', item_ids: 'SKU1', item_names: 'Shirt', item_count: 1,
+      item_id: 'SKU1', item_name: 'Shirt', item_brand: 'Acme', item_category: 'Apparel', price: 19.99,
+      quantity: 1});
+- name: Conversion off keeps purchase and items
+  code: |-
+    eventData.event_name = 'purchase';
+    eventData.value = 20;
+    eventData.items = [{item_id: 'SKU1'}];
+    mockData.ecommerceEnabled = false;
+    mockData.paramsMode = 'all';
+
+    runCode(mockData);
+
+    assertThat(requests[0].body.payload).isEqualTo({name: 'purchase', properties: {items: [{item_id: 'SKU1'}],
+      __path: 'https://shop.example/p?x=1', __title: 'Product'}});
+- name: Event named revenue sends value in cents
+  code: |-
+    eventData.event_name = 'revenue';
+    eventData.value = 2500;
+    mockData.revenueInCents = true;
+
+    runCode(mockData);
+
+    assertThat(requests[0].body.payload.properties.__revenue).isEqualTo(2500);
 - name: Identify with standard fields and properties
   code: |-
     mockData.action = 'identify';
@@ -1044,7 +1149,8 @@ setup: |-
     forwardClient: true,
     action: 'track',
     paramsMode: 'none',
-    revenueEnabled: false,
+    ecommerceEnabled: true,
+    revenueInCents: false,
     counterDirection: 'increment'
   };
 
