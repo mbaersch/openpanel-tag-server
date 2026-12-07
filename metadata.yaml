@@ -1,0 +1,5 @@
+homepage: "https://github.com/mbaersch/openpanel-tag-server"
+documentation: "https://github.com/mbaersch/openpanel-tag-server#readme"
+versions:
+  - sha: fc76f7190cb023fa1956f3ff2722917df6e15fd1
+    changeNotes: Initial release.
