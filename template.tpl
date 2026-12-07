@@ -57,7 +57,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "clientSecret",
         "displayName": "Client secret",
         "simpleValueType": true,
-        "help": "Required for server-side requests.",
+        "help": "Required for server-side requests. OpenPanel shows a secret only once, when a client is created: if you have not saved it (e.g. for the clients created during setup), create a new client of type write under Settings \u003e Clients.",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
