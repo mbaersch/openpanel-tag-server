@@ -9,6 +9,8 @@ An **unofficial** tag template for server-side Google Tag Manager that sends dat
   [web template](https://github.com/mbaersch/openpanel-tag): enrich profiles or send events from the server,
   e.g. confirmed orders, identify, profile counters or groups, while regular tracking runs in the browser.
 
+Both work alone or together: see [Server-side only](#server-side-only).
+
 This template is not affiliated with or supported by OpenPanel.
 
 ## Setup
@@ -31,6 +33,40 @@ separate visitor.
 
 A stable own device ID can be set with an event parameter `__deviceId` (e.g. via a transformation) and
 *Event parameters as properties: All*.
+
+## Server-side only
+
+OpenPanel does not use cookies or browser IDs: even with the web SDK, its server derives device and session
+from IP address and user agent. With forwarding switched on, events from a GA4 client therefore give OpenPanel
+the same information as the browser, and the tag can replace the web SDK completely.
+
+Mapping of incoming event data:
+
+| Event data | OpenPanel |
+|---|---|
+| `event_name` | event name (`page_view` → `screen_view`, see also [GA4 ecommerce](#ga4-ecommerce)) |
+| `page_location` | `__path` (full URL incl. UTM parameters, like the web SDK) |
+| `page_title` | `__title` |
+| `page_referrer` | `__referrer` (pageviews only) |
+| `ip_override`, else remote address of request | `openpanel-client-ip` header |
+| `user_agent`, else `user-agent` header of request | `user-agent` header |
+| `user_id` (if *Profile ID* is empty) | `profileId` |
+
+Differences to the web SDK:
+
+- No automatic browser features: outgoing links, clicks on `data-track` attributes, session replay and
+  `getDeviceId()`. Send what you need as events through the GA4 client.
+- No bot heuristics: requests with a valid client secret are never flagged as suspected bots by OpenPanel
+  (datacenter IPs, header anomalies). Server requests need the secret, so bots that run the GA4 script reach
+  OpenPanel unfiltered.
+- The real IP address of the visitor has to reach the server container. Behind a proxy or CDN that does not
+  forward it, all visitors share one device and session.
+- Use triggers to select events: GA4 also sends events like `user_engagement`.
+
+To recognize visitors across days and changing IP addresses, a transformation can add the GA4 `client_id` as
+event parameter `__deviceId` (with *Event parameters as properties: All*). This relies on the GA4 cookie, so
+it needs consent, and server events no longer match browser events of the web SDK: do not use it together
+with the web SDK.
 
 ## Connection
 
