@@ -18,8 +18,10 @@ OpenPanel.
 ## Setup
 
 1. Import `template.tpl` in your server container under *Templates → Tag Templates → New → ⋮ → Import*.
-2. In OpenPanel, create a client of type *write* (or use the project's root client) and copy client ID and
-   secret.
+2. In OpenPanel, create a new client of type *write* under *Settings → Clients* and copy client ID and
+   secret. OpenPanel shows a secret only once, right after a client is created. The clients that already
+   exist after setting up a project are of no use here, because their secrets were never shown. A separate
+   client for the server container can also be replaced later without touching the web tracking.
 3. Create a tag, enter client ID and secret, choose an action and add a trigger.
 
 ## Same visitor and session as in the browser
@@ -75,7 +77,7 @@ address and user agent are still forwarded for geo location and device detection
 
 | Field | Description |
 |---|---|
-| Client ID, client secret | Client of type write or root. The secret marks requests as server-side, so OpenPanel does not treat them as bots. Revenue requires it. |
+| Client ID, client secret | Client of type write or root, see [Setup](#setup). The secret marks requests as server-side, so OpenPanel does not treat them as bots. Revenue requires it. |
 | API URL | Default `https://api.openpanel.dev` – see below |
 | Forward IP address and user agent of visitor | See above |
 
